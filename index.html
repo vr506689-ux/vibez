@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vibez</title>
+<style>
+  :root{--pink:#ff4f8b;--purple:#8b5cf6;--bg:#f6f6fa;--card:#fff;--text:#1f1f2e;--muted:#7a7a8c;--line:#e8e8ef;--mine:linear-gradient(90deg,#ff4f8b,#8b5cf6)}
+  body.dark{--bg:#121218;--card:#1c1c26;--text:#f2f2f7;--muted:#9a9ab0;--line:#2a2a36}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+  header{position:sticky;top:0;z-index:5;background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+  header h1{margin:0;font-size:22px}
+  .bell{background:rgba(255,255,255,.2);border:0;color:#fff;font-size:20px;border-radius:50%;width:40px;height:40px;cursor:pointer;position:relative}
+  nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+  nav button{background:none;border:0;color:var(--muted);font-size:12px;cursor:pointer;padding:4px 8px;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button .i{font-size:20px}
+  nav button.on{color:var(--pink);font-weight:700}
+  .badge{position:absolute;top:-2px;right:2px;background:var(--pink);color:#fff;font-size:10px;border-radius:10px;padding:1px 6px;min-width:16px;text-align:center}
+  main{max-width:520px;margin:0 auto;padding:12px}
+  .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px;gap:4px}
+  .seg button{flex:1;border:0;background:none;color:var(--muted);padding:8px 4px;border-radius:9px;cursor:pointer;font-size:13px}
+  .seg button.on{background:var(--mine);color:#fff;font-weight:700}
+  .stories{display:flex;gap:12px;overflow-x:auto;padding:4px 0 14px}
+  .story{text-align:center;font-size:12px;color:var(--muted);cursor:pointer;min-width:66px}
+  .ring{width:60px;height:60px;border-radius:50%;background:linear-gradient(45deg,#fdcb5a,var(--pink),var(--purple));display:flex;align-items:center;justify-content:center;margin:0 auto 4px;padding:2px}
+  .ring>div{width:100%;height:100%;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden}
+  .ring img,.ring>div img{width:100%;height:100%;object-fit:cover}
+  .av{width:42px;height:42px;min-width:42px;border-radius:50%;background:linear-gradient(135deg,#ffd6e7,#d9c7ff);display:flex;align-items:center;justify-content:center;font-size:20px;position:relative}
+  .av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+  .av.sm{width:34px;height:34px;min-width:34px;font-size:16px}
+  .av.lg{width:90px;height:90px;min-width:90px;font-size:48px}
+  .dot{position:absolute;bottom:0;right:0;width:11px;height:11px;background:#22c55e;border-radius:50%;border:2px solid var(--card)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}
+  .ch{display:flex;align-items:center;gap:10px;padding:12px}
+  .cap{padding:0 12px 10px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+  .pimg{width:100%;max-height:520px;object-fit:cover;display:block}
+  .acts{display:flex;align-items:center;gap:12px;padding:10px 12px;font-size:14px}
+  .acts button{background:none;border:0;cursor:pointer;font-size:20px;padding:0;color:var(--text)}
+  .cmts{padding:10px 12px;font-size:13px;border-top:1px solid var(--line)}
+  .cmts div{margin-bottom:6px}
+  .mu{font-size:12px;color:var(--muted)}
+  input,textarea{border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:20px;padding:10px 14px;font-size:14px;outline:none;font-family:inherit;width:100%}
+  textarea{border-radius:12px;resize:none}
+  .grow{flex:1;min-width:0}
+  .pill{background:var(--mine);color:#fff;border:0;border-radius:20px;padding:9px 14px;font-weight:700;cursor:pointer;font-size:13px;white-space:nowrap}
+  .ghost{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:9px 12px;cursor:pointer;font-size:13px;white-space:nowrap}
+  .w{width:100%;padding:12px;margin-top:8px}
+  .icon{background:none;border:0;font-size:20px;cursor:pointer;padding:4px;color:var(--text)}
+  .compose{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+  .compose textarea{border:0;background:transparent;font-size:16px;min-height:56px;padding:4px 0}
+  .prev{position:relative;margin:8px 0;display:none}
+  .prev img{width:100%;max-height:260px;object-fit:cover;border-radius:12px}
+  .prev button{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border:0;border-radius:50%;width:28px;height:28px;cursor:pointer}
+  .row{display:flex;gap:12px;align-items:center;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+  .row.click{cursor:pointer}
+  .preview{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .thread{display:flex;flex-direction:column;height:calc(100vh - 210px);min-height:360px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .thead{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+  .msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .bub{max-width:78%;padding:8px 12px;border-radius:14px;font-size:14px;line-height:1.4;word-break:break-word}
+  .bub img{max-width:220px;width:100%;border-radius:10px;display:block;margin-top:4px}
+  .me{align-self:flex-end;background:var(--mine);color:#fff;border-bottom-right-radius:4px}
+  .them{align-self:flex-start;background:var(--bg);border-bottom-left-radius:4px}
+  .snd{font-size:11px;font-weight:700;color:var(--pink);margin-bottom:2px}
+  .box{display:flex;gap:8px;align-items:center;padding:10px;border-top:1px solid var(--line)}
+  .box input{flex:1}
+  .empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:14px}
+  .check{display:flex;align-items:center;gap:10px;padding:10px;background:var(--bg);border-radius:12px;margin-bottom:8px;cursor:pointer}
+  .check input{width:18px;height:18px;margin:0}
+  .section{font-weight:700;font-size:13px;color:var(--muted);margin:14px 4px 8px;text-transform:uppercase;letter-spacing:.5px}
+  .stats{display:flex;justify-content:space-around;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;text-align:center}
+  .stats b{display:block;font-size:18px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+  .grid div{aspect-ratio:1;background:var(--line);border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:12px;padding:4px;text-align:center}
+  .grid img{width:100%;height:100%;object-fit:cover}
+  .field{margin-bottom:10px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  .toggle{display:flex;justify-content:space-between;align-items:center;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;gap:8px}
+  .notif{display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;cursor:pointer}
+  .notif.new{border-color:var(--pink)}
+  .auth{max-width:380px;margin:40px auto;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+  .auth input{margin-bottom:10px}
+  .viewer{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;padding:20px}
+  .viewer img{max-width:100%;max-height:75vh;border-radius:12px}
+  .viewer .vh{position:absolute;top:16px;left:16px;display:flex;gap:10px;align-items:center}
+  .viewer .close{position:absolute;top:12px;right:16px;background:none;border:0;color:#fff;font-size:30px;cursor:pointer}
+  .toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:30;max-width:90%;text-align:center}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>✨ Vibez</h1>
+  <button class="bell" id="bell" onclick="go('alerts')">🔔<span class="badge" id="bell-badge" hidden></span></button>
+</header>
+<main id="app"><div class="empty">Loading…</div></main>
+<nav id="nav" hidden>
+  <button data-v="feed"><span class="i">🏠</span>Feed</button>
+  <button data-v="chats"><span class="i">💬</span>Chats</button>
+  <button data-v="friends"><span class="i">👥</span>Friends<span class="badge" id="req-badge" hidden></span></button>
+  <button data-v="profile"><span class="i">🙂</span>Me</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// ================= CONFIG (your Supabase project) =================
+const SUPABASE_URL = "https://lkqrsgmiojxuxqdnjvc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_0aVK-CMHuw_mMBVYN-kL_g_nyX2F9xm";
+// ==================================================================
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const AV = ["🙂","😎","🥳","🧑🏽","👩🏽","🦸","🐯","🌟","🎨","🎮"];
+const GAV = ["🌴","🎬","🍕","🎮","💼","🎉","🏏"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+function ago(t) {
+  const s = Math.floor((Date.now() - new Date(t)) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s / 60) + "m ago";
+  if (s < 86400) return Math.floor(s / 3600) + "h ago";
+  return Math.floor(s / 86400) + "d ago";
+}
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2300); }
+
+let session = null, view = "feed", tab = "list", thread = null, creating = false, picked = new Set();
+let openC = {}, pendingPost = null, pendingChat = null, findQ = "", feedMood = null;
+let D = { people: [], fr: [], posts: [], stories: [], groups: [], gm: [], msgs: [], notifs: [] };
+let refreshTimer = null;
+
+// ================= DATA =================
+async function loadAll() {
+  const [pr, fr, po, st, gr, gm, ms, nt] = await Promise.all([
+    sb.from("profiles").select("*"),
+    sb.from("friendships").select("*"),
+    sb.from("posts").select("*, comments(id,text,created_at,author), post_likes(user_id)").order("created_at", { ascending: false }).limit(100),
+    sb.from("stories").select("*").order("created_at", { ascending: false }),
+    sb.from("groups").select("*"),
+    sb.from("group_members").select("*"),
+    sb.from("messages").select("*").order("created_at").limit(1000),
+    sb.from("notifications").select("*").order("created_at", { ascending: false }).limit(60),
+  ]);
+  const errs = [pr, fr, po, st, gr, gm, ms, nt].filter(r => r.error).map(r => r.error.message);
+  if (errs.length) console.error(errs);
+  D = { people: pr.data || [], fr: fr.data || [], posts: po.data || [], stories: st.data || [],
+        groups: gr.data || [], gm: gm.data || [], msgs: ms.data || [], notifs: nt.data || [] };
+}
+const me = () => D.people.find(p => p.id === session.user.id) || { id: session.user.id, name: "You", avatar: "🙂" };
+const P = id => D.people.find(p => p.id === id) || { id, name: "Friend", avatar: "🙂" };
+function relation(id) {
+  if (id === session.user.id) return "self";
+  const r = D.fr.find(f => (f.requester === id && f.addressee === session.user.id) || (f.addressee === id && f.requester === session.user.id));
+  if (!r) return "none";
+  if (r.status === "accepted") return "friend";
+  return r.requester === session.user.id ? "outgoing" : "incoming";
+}
+const friends = () => D.people.filter(p => relation(p.id) === "friend");
+const requests = () => D.people.filter(p => relation(p.id) === "incoming");
+const visible = id => id === session.user.id || relation(id) === "friend";
+const avatarHTML = (p, cls = "") => `<div class="av ${cls}">${p.photo_url ? `<img src="${p.photo_url}">` : esc(p.avatar || "🙂")}</div>`;
+
+function scheduleRefresh() {
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(async () => { await loadAll(); if (!document.activeElement || !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) render(); else updateBadges(); }, 400);
+}
+async function notify(userId, text, kind, target) {
+  if (!userId || userId === session.user.id) return;
+  await sb.from("notifications").insert({ user_id: userId, text, kind, from_user: session.user.id, read: false });
+}
+function compress(file) {
+  return new Promise(res => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, 800 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => res(b), "image/jpeg", 0.82);
+    };
+    img.src = URL.createObjectURL(file);
+  });
+}
+async function upload(file) {
+  toast("Uploading photo…");
+  const blob = await compress(file);
+  const path = `${session.user.id}/${Date.now()}.jpg`;
+  const { error } = await sb.storage.from("photos").upload(path, blob, { contentType: "image/jpeg" });
+  if (error) { toast("Upload failed: " + error.message); return null; }
+  return sb.storage.from("photos").getPublicUrl(path).data.publicUrl;
+}
+function pickFile(cb) {
+  const i = document.createElement("input"); i.type = "file"; i.accept = "image/*";
+  i.onchange = () => { if (i.files[0]) cb(i.files[0]); };
+  i.click();
+}
+function updateBadges() {
+  const unread = D.notifs.filter(n => !n.read).length;
+  $("bell-badge").hidden = !unread; $("bell-badge").textContent = unread;
+  const r = requests().length;
+  $("req-badge").hidden = !r; $("req-badge").textContent = r;
+}
+
+// ================= AUTH =================
+async function authSubmit(login) {
+  const email = $("a-email").value.trim(), pass = $("a-pass").value, name = $("a-name").value.trim();
+  if (!email || !pass) return toast("Enter email and password");
+  if (login) {
+    const { error } = await sb.auth.signInWithPassword({ email, password: pass });
+    if (error) toast(error.message);
+  } else {
+    if (!name) return toast("Enter your name");
+    const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { name } } });
+    if (error) return toast(error.message);
+    if (!data.session) return toast("Check your email to confirm, then sign in");
+    await sb.from("profiles").upsert({ id: data.user.id, name, avatar: rnd(AV) });
+  }
+}
+async function signOut() { await sb.auth.signOut(); }
+
+sb.auth.onAuthStateChange(async (_event, s) => {
+  session = s;
+  if (!s) { render(); return; }
+  await loadAll();
+  if (!D.people.find(p => p.id === s.user.id)) {
+    await sb.from("profiles").upsert({ id: s.user.id, name: s.user.user_metadata?.name || s.user.email.split("@")[0], avatar: rnd(AV) });
+    await loadAll();
+  }
+  $("nav").hidden = false;
+  render();
+});
+
+// ================= NAV & RENDER =================
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => { thread = null; creating = false; go(b.dataset.v); });
+function go(v) {
+  view = v;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  render(); window.scrollTo(0, 0);
+}
+function render() {
+  updateBadges();
+  document.body.classList.toggle("dark", localStorage.getItem("vibez-dark") === "1");
+  if (!session) { $("nav").hidden = true; $("app").innerHTML = renderAuth(); return; }
+  const map = { feed: renderFeed, chats: renderChats, friends: renderFriends, profile: renderProfile, alerts: renderAlerts };
+  $("app").innerHTML = map[view]();
+  if (thread) { const b = $("msgs"); if (b) b.scrollTop = b.scrollHeight; }
+}
+function renderAuth() {
+  return `<div class="auth"><h2 style="margin-top:0;text-align:center">✨ Welcome to Vibez</h2>
+    <input id="a-name" placeholder="Your name (for new accounts)">
+    <input id="a-email" type="email" placeholder="Email">
+    <input id="a-pass" type="password" placeholder="Password (6+ characters)">
+    <button class="pill w" onclick="authSubmit(true)">Sign in</button>
+    <button class="ghost w" onclick="authSubmit(false)">Create account</button></div>`;
+}
+
+// ---------- FEED ----------
+function renderFeed() {
+  const stories = [`<div class="story" onclick="addStory()"><div class="ring"><div>➕</div></div>Add story</div>`,
+    ...D.stories.filter(s => visible(s.author)).map(s => {
+      const a = P(s.author);
+      return `<div class="story" onclick="viewStory('${s.id}')"><div class="ring"><div>${s.photo_url ? `<img src="${s.photo_url}">` : esc(a.avatar)}</div></div>${esc(a.name)}</div>`;
+    })].join("");
+  const posts = D.posts.filter(p => visible(p.author_id || p.author));
+  return `<div class="stories">${stories}</div>
+    <div class="compose">
+      <textarea id="ptext" rows="2" placeholder="What's your vibe today?"></textarea>
+      <div class="prev" id="pprev"><img id="pprev-img"><button onclick="clearPost()">✕</button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+        <button class="ghost" onclick="choosePostPhoto()">📷 Photo</button>
+        <button class="pill" onclick="createPost()">Share ✨</button></div></div>
+    ${posts.length ? "" : '<div class="empty">Add friends to see their posts here 👥</div>'}
+    ${posts.map(postCard).join("")}`;
+}
+function postCard(p) {
+  const a = P(p.author), mine = p.author === session.user.id;
+  const liked = (p.post_likes || []).some(l => l.user_id === session.user.id);
+  const cs = (p.comments || []).slice().sort((x, y) => new Date(x.created_at) - new Date(y.created_at));
+  return `<article class="card">
+    <div class="ch">${avatarHTML(a, "sm")}<div class="grow"><div style="font-weight:700;font-size:14px">${esc(a.name)}</div><div class="mu">${ago(p.created_at)}</div></div>
+      ${mine ? `<button class="icon" onclick="deletePost(${p.id})" title="Delete">🗑</button>` : ""}</div>
+    ${p.text ? `<div class="cap">${esc(p.text)}</div>` : ""}
+    ${p.photo_url ? `<img class="pimg" src="${p.photo_url}" ondblclick="likePost(${p.id})">` : ""}
+    <div class="acts"><button onclick="likePost(${p.id})">${liked ? "❤️" : "🤍"}</button><span class="mu">${(p.post_likes || []).length} likes</span>
+      <button onclick="openC[${p.id}]=!openC[${p.id}];render()">💬</button><span class="mu">${cs.length}</span></div>
+    ${openC[p.id] ? `<div class="cmts">
+      ${cs.map(c => `<div><b>${esc(P(c.author).name)}</b> ${esc(c.text)} <span class="mu">${ago(c.created_at)}</span></div>`).join("") || '<div class="mu">No comments yet</div>'}
+      <div style="display:flex;gap:8px"><input id="c-${p.id}" placeholder="Add a comment..." onkeydown="if(event.key==='Enter')addComment(${p.id})"><button class="pill" onclick="addComment(${p.id})">Post</button></div>
+    </div>` : ""}</article>`;
+}
+function choosePostPhoto() { pickFile(async f => { const url = await compressUpload(f); if (url) { pendingPost = url; $("pprev-img").src = url; $("pprev").style.display = "block"; } }); }
+async function compressUpload(f) { return upload(f); }
+function clearPost() { pendingPost = null; $("pprev").style.display = "none"; }
+async function createPost() {
+  const text = $("ptext").value.trim();
+  if (!text && !pendingPost) return toast("Add some text or a photo ✍️");
+  const { error } = await sb.from("posts").insert({ author: session.user.id, text, photo_url: pendingPost });
+  if (error) return toast(error.message);
+  pendingPost = null; toast("🎉 Shared with friends!"); await loadAll(); render();
+}
+async function deletePost(id) {
+  if (!confirm("Delete this post?")) return;
+  await sb.from("posts").delete().eq("id", id); await loadAll(); render();
+}
+async function likePost(id) {
+  const p = D.posts.find(x => x.id === id); if (!p) return;
+  const liked = (p.post_likes || []).some(l => l.user_id === session.user.id);
+  if (liked) await sb.from("post_likes").delete().match({ post_id: id, user_id: session.user.id });
+  else { await sb.from("post_likes").insert({ post_id: id, user_id: session.user.id }); notify(p.author, `❤️ ${me().name} liked your post`, "like"); }
+  await loadAll(); render();
+}
+async function addComment(id) {
+  const inp = $("c-" + id), text = inp.value.trim(); if (!text) return;
+  const p = D.posts.find(x => x.id === id);
+  await sb.from("comments").insert({ post_id: id, author: session.user.id, text });
+  notify(p.author, `💬 ${me().name} commented: ${text.slice(0, 60)}`, "comment");
+  openC[id] = true; await loadAll(); render();
+}
+function addStory() {
+  pickFile(async f => {
+    const url = await upload(f); if (!url) return;
+    await sb.from("stories").insert({ author: session.user.id, photo_url: url });
+    toast("✨ Story added"); await loadAll(); render();
+  });
+}
+function viewStory(id) {
+  const s = D.stories.find(x => x.id == id); if (!s) return;
+  const a = P(s.author), v = document.createElement("div");
+  v.className = "viewer";
+  v.innerHTML = `<div class="vh">${avatarHTML(a, "sm")}<b>${esc(a.name)}</b><span class="mu" style="color:#ccc">${ago(s.created_at)}</span></div>
+    <button class="close" onclick="this.parentElement.remove()">✕</button><img src="${s.photo_url}">`;
+  document.body.appendChild(v);
+}
+
+// ---------- FRIENDS ----------
+function renderFriends() {
+  const r = requests().length;
+  let body = "";
+  if (tab === "list") {
+    const f = friends();
+    body = f.length ? f.map(p => `<div class="row">${avatarHTML(p)}
+      <div class="grow"><div style="font-weight:700">${esc(p.name)}</div><div class="mu">${esc(p.bio || "")}</div></div>
+      <button class="ghost" onclick="openDirect('${p.id}')">Chat</button>
+      <button class="icon" onclick="removeFriend('${p.id}')" title="Remove">✕</button></div>`).join("")
+      : '<div class="empty">No friends yet. Try "Find" 🔍</div>';
+  }
+  if (tab === "requests") {
+    body = r ? requests().map(p => `<div class="row">${avatarHTML(p)}
+      <div class="grow"><div style="font-weight:700">${esc(p.name)}</div><div class="mu">wants to be your friend</div></div>
+      <button class="pill" onclick="acceptReq('${p.id}')">Accept</button>
+      <button class="ghost" onclick="removeFriend('${p.id}')">Decline</button></div>`).join("")
+      : '<div class="empty">No pending requests 📭</div>';
+  }
+  if (tab === "find") {
+    const q = findQ.toLowerCase();
+    const others = D.people.filter(p => relation(p.id) !== "self" && relation(p.id) !== "friend" && p.name.toLowerCase().includes(q));
+    body = `<input id="fq" placeholder="Search people..." value="${esc(findQ)}" oninput="findQ=this.value;render();$('fq').focus()" style="margin-bottom:10px">` +
+      (others.map(p => {
+        const s = relation(p.id);
+        const b = s === "none" ? `<button class="pill" onclick="sendReq('${p.id}')">Add</button>`
+          : s === "outgoing" ? `<button class="ghost" onclick="removeFriend('${p.id}')">Requested ✓</button>`
+          : `<button class="pill" onclick="acceptReq('${p.id}')">Accept</button>`;
+        return `<div class="row">${avatarHTML(p)}<div class="grow"><div style="font-weight:700">${esc(p.name)}</div><div class="mu">${esc(p.bio || "Vibez member")}</div></div>${b}</div>`;
+      }).join("") || '<div class="empty">No one found</div>');
+  }
+  return `<div class="seg">
+    <button class="${tab === "list" ? "on" : ""}" onclick="tab='list';render()">Friends (${friends().length})</button>
+    <button class="${tab === "requests" ? "on" : ""}" onclick="tab='requests';render()">Requests${r ? ` (${r})` : ""}</button>
+    <button class="${tab === "find" ? "on" : ""}" onclick="tab='find';render()">Find</button></div>${body}`;
+}
+async function sendReq(id) {
+  const { error } = await sb.from("friendships").insert({ requester: session.user.id, addressee: id });
+  if (error) return toast(error.message);
+  notify(id, `👋 ${me().name} sent you a friend request`, "friend");
+  toast("📨 Request sent"); await loadAll(); render();
+}
+async function acceptReq(id) {
+  await sb.from("friendships").update({ status: "accepted" }).match({ requester: id, addressee: session.user.id });
+  notify(id, `🎉 ${me().name} accepted your friend request`, "friend");
+  toast(`🤝 You're now friends with ${P(id).name}!`); await loadAll(); render();
+}
+async function removeFriend(id) {
+  if (!confirm("Remove this person / cancel request?")) return;
+  await sb.from("friendships").delete().or(`and(requester.eq.${session.user.id},addressee.eq.${id}),and(requester.eq.${id},addressee.eq.${session.user.id})`);
+  await loadAll(); render();
+}
+
+// ---------- CHATS ----------
+function renderChats() {
+  if (thread) return renderThread();
+  if (creating) return renderNewGroup();
+  const seg = `<div class="seg"><button class="${tab === "direct" ? "on" : ""}" onclick="tab='direct';render()">Chats</button>
+    <button class="${tab === "groups" ? "on" : ""}" onclick="tab='groups';render()">Groups</button></div>`;
+  let body;
+  if (tab !== "groups") {
+    const f = friends();
+    body = f.length ? f.map(p => {
+      const last = D.msgs.filter(m => !m.group_id && ((m.sender === session.user.id && m.receiver === p.id) || (m.sender === p.id && m.receiver === session.user.id))).pop();
+      return `<div class="row click" onclick="openDirect('${p.id}')">${avatarHTML(p)}
+        <div class="grow"><div style="font-weight:700">${esc(p.name)}</div><div class="preview">${last ? (last.sender === session.user.id ? "You: " : "") + esc(last.photo_url ? "📷 Photo" : last.text) : "Say hi 👋"}</div></div></div>`;
+    }).join("") : '<div class="empty">Add friends first, then chat with them here 💬</div>';
+  } else {
+    body = `<button class="pill w" onclick="creating=true;picked=new Set();render()">+ New group</button>` +
+      (D.groups.filter(g => D.gm.some(m => m.group_id === g.id && m.user_id === session.user.id) || g.created_by === session.user.id).map(g => {
+        const last = D.msgs.filter(m => m.group_id === g.id).pop();
+        const n = D.gm.filter(m => m.group_id === g.id).length;
+        return `<div class="row click" onclick="openGroup('${g.id}')"><div class="av">${esc(g.avatar)}</div>
+          <div class="grow"><div style="font-weight:700">${esc(g.name)}</div><div class="preview">${n} members · ${last ? esc(last.photo_url ? "📷 Photo" : last.text) : "Group created 🎉"}</div></div></div>`;
+      }).join("") || '<div class="empty">No groups yet. Make one with your friends 🎉</div>');
+  }
+  return seg + body;
+}
+function openDirect(id) { thread = { type: "direct", id }; go("chats"); }
+function openGroup(id) { thread = { type: "group", id }; go("chats"); }
+function renderThread() {
+  const isG = thread.type === "group";
+  let head, msgs;
+  if (isG) {
+    const g = D.groups.find(x => x.id === thread.id) || { name: "Group", avatar: "🌴" };
+    const names = D.gm.filter(m => m.group_id === thread.id).map(m => P(m.user_id).name).join(", ");
+    head = `<div class="av sm">${esc(g.avatar)}</div><div><b>${esc(g.name)}</b><div class="mu">${esc(names)}</div></div>`;
+    msgs = D.msgs.filter(m => m.group_id === thread.id);
+  } else {
+    const p = P(thread.id);
+    head = `${avatarHTML(p, "sm")}<div><b>${esc(p.name)}</b></div>`;
+    msgs = D.msgs.filter(m => !m.group_id && ((m.sender === session.user.id && m.receiver === thread.id) || (m.sender === thread.id && m.receiver === session.user.id)));
+  }
+  const bubbles = msgs.map(m => {
+    const mine = m.sender === session.user.id;
+    const snd = isG && !mine ? `<div class="snd">${esc(P(m.sender).name)}</div>` : "";
+    return `<div class="bub ${mine ? "me" : "them"}">${snd}${m.text ? esc(m.text) : ""}${m.photo_url ? `<img src="${m.photo_url}">` : ""}</div>`;
+  }).join("");
+  return `<div class="thread">
+    <div class="thead"><button class="icon" onclick="thread=null;go('chats')">←</button>${head}</div>
+    <div class="msgs" id="msgs">${bubbles || '<div class="empty">No messages yet. Say hello! 👋</div>'}</div>
+    <div class="box"><button class="icon" onclick="pickChatPhoto()" title="Photo">📷</button>
+      <input id="msg-in" placeholder="Message..." onkeydown="if(event.key==='Enter')sendMsg()">
+      <button class="pill" onclick="sendMsg()">➤</button></div></div>`;
+}
+function pickChatPhoto() { pickFile(async f => { const url = await upload(f); if (url) { pendingChat = url; sendMsg(); } }); }
+async function sendMsg() {
+  const inp = $("msg-in"), text = inp ? inp.value.trim() : "";
+  if (!text && !pendingChat) return;
+  const row = { sender: session.user.id, text: text || null, photo_url: pendingChat };
+  pendingChat = null;
+  if (thread.type === "group") {
+    row.group_id = thread.id;
+    const { error } = await sb.from("messages").insert(row);
+    if (error) return toast(error.message);
+    D.gm.filter(m => m.group_id === thread.id && m.user_id !== session.user.id)
+      .forEach(m => notify(m.user_id, `💬 ${me().name} in group: ${text || "📷 photo"}`.slice(0, 120), "message"));
+  } else {
+    row.receiver = thread.id;
+    const { error } = await sb.from("messages").insert(row);
+    if (error) return toast(error.message);
+    notify(thread.id, `💬 ${me().name}: ${(text || "📷 photo").slice(0, 80)}`, "message");
+  }
+  await loadAll(); render();
+}
+function renderNewGroup() {
+  const f = friends();
+  return `<div class="thead card" style="border-radius:16px 16px 0 0;margin-bottom:0"><button class="icon" onclick="creating=false;render()">←</button><b>New group</b></div>
+    <div class="card" style="border-top:0;border-radius:0 0 16px 16px;padding:12px">
+      <input id="gname" style="margin-bottom:12px" placeholder="Group name (e.g. Weekend Plans 🎉)">
+      <div class="mu" style="margin-bottom:8px">Pick friends (${picked.size} selected)</div>
+      ${f.length ? f.map(p => `<label class="check"><input type="checkbox" ${picked.has(p.id) ? "checked" : ""} onchange="picked.has('${p.id}')?picked.delete('${p.id}'):picked.add('${p.id}');render()">${avatarHTML(p, "sm")}${esc(p.name)}</label>`).join("") : '<div class="empty">Add friends first</div>'}
+      <button class="pill w" onclick="createGroup()">Create group</button></div>`;
+}
+async function createGroup() {
+  const name = $("gname").value.trim();
+  if (!name) return toast("Give your group a name ✏️");
+  if (!picked.size) return toast("Pick at least one friend 👥");
+  const { data, error } = await sb.from("groups").insert({ name, avatar: rnd(GAV), created_by: session.user.id }).select().single();
+  if (error) return toast(error.message);
+  const rows = [session.user.id, ...picked].map(uid => ({ group_id: data.id, user_id: uid }));
+  await sb.from("group_members").insert(rows);
+  picked.forEach(uid => notify(uid, `👥 ${me().name} added you to "${name}"`, "group"));
+  creating = false; tab = "groups"; thread = { type: "group", id: data.id };
+  await loadAll(); go("chats"); toast(`🎉 "${name}" created!`);
+}
+
+// ---------- ALERTS ----------
+function renderAlerts() {
+  const unread = D.notifs.filter(n => !n.read).length;
+  const list = D.notifs.map(n => {
+    const ic = { message: "💬", friend: "👥", group: "👥", like: "❤️", comment: "💬" }[n.kind] || "🔔";
+    return `<div class="notif ${n.read ? "" : "new"}" onclick="openNotif('${n.id}')"><div style="font-size:22px">${ic}</div>
+      <div class="grow"><div>${esc(n.text)}</div><div class="mu">${ago(n.created_at)}</div></div></div>`;
+  }).join("");
+  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <b style="font-size:18px">Notifications${unread ? ` (${unread})` : ""}</b>
+      <button class="ghost" onclick="markAllRead()">Mark all read</button></div>
+    ${list || '<div class="empty">No notifications yet 🔔<br><span class="mu">Likes, comments, messages and friend requests appear here.</span></div>'}`;
+}
+async function markAllRead() {
+  await sb.from("notifications").update({ read: true }).eq("user_id", session.user.id).eq("read", false);
+  await loadAll(); render();
+}
+async function openNotif(id) {
+  const n = D.notifs.find(x => x.id == id); if (!n) return;
+  await sb.from("notifications").update({ read: true }).eq("id", id);
+  if (n.kind === "message" && n.from_user) { thread = { type: "direct", id: n.from_user }; go("chats"); }
+  else if (n.kind === "friend" || n.kind === "group") go("friends");
+  else go("feed");
+  await loadAll(); render();
+}
+
+// ---------- PROFILE ----------
+function renderProfile() {
+  const m = me();
+  const mine = D.posts.filter(p => p.author === session.user.id);
+  const dark = localStorage.getItem("vibez-dark") === "1";
+  return `<div style="text-align:center;margin-top:8px">
+      <div style="display:inline-block;cursor:pointer" onclick="changePhoto()">${avatarHTML(m, "lg")}</div>
+      <div class="mu">Tap photo to change</div>
+      <div style="font-size:20px;font-weight:700;margin-top:6px">${esc(m.name)}</div>
+      <div class="mu">${esc(m.bio || "")}</div></div>
+    <div class="stats"><div><b>${mine.length}</b><span class="mu">Posts</span></div><div><b>${friends().length}</b><span class="mu">Friends</span></div><div><b>${D.gm.filter(x => x.user_id === session.user.id).length}</b><span class="mu">Groups</span></div></div>
+    <div class="section">Edit profile</div>
+    <div class="field"><label>Name</label><input id="pn" value="${esc(m.name)}"></div>
+    <div class="field"><label>Bio</label><input id="pb" value="${esc(m.bio || "")}"></div>
+    <div class="field"><label>Avatar emoji (used if no photo)</label><div style="display:flex;gap:6px;flex-wrap:wrap">${AV.map(e => `<button class="ghost" onclick="setAvatar('${e}')">${e}</button>`).join("")}</div></div>
+    <button class="pill w" onclick="saveProfile()">Save profile</button>
+    <div class="section">Settings</div>
+    <div class="toggle"><span>🌙 Dark mode</span><button class="ghost" onclick="localStorage.setItem('vibez-dark','${dark ? 0 : 1}');render()">${dark ? "On" : "Off"}</button></div>
+    <div class="toggle"><span>🔔 Phone notifications</span><button class="ghost" onclick="enablePush()">${"Notification" in window && Notification.permission === "granted" ? "On" : "Turn on"}</button></div>
+    <div class="toggle"><span>🚪 Sign out</span><button class="ghost" onclick="signOut()">Sign out</button></div>
+    <div class="section">My posts</div>
+    ${mine.length ? `<div class="grid">${mine.map(p => `<div onclick="go('feed')">${p.photo_url ? `<img src="${p.photo_url}">` : esc((p.text || "").slice(0, 40))}</div>`).join("")}</div>` : '<div class="empty">No posts yet — share your first vibe!</div>'}`;
+}
+function changePhoto() {
+  pickFile(async f => {
+    const url = await upload(f); if (!url) return;
+    await sb.from("profiles").update({ photo_url: url }).eq("id", session.user.id);
+    await loadAll(); render(); toast("✅ Photo updated");
+  });
+}
+async function setAvatar(e) {
+  await sb.from("profiles").update({ avatar: e, photo_url: null }).eq("id", session.user.id);
+  await loadAll(); render();
+}
+async function saveProfile() {
+  const n = $("pn").value.trim(); if (!n) return toast("Name can't be empty");
+  await sb.from("profiles").update({ name: n, bio: $("pb").value.trim() }).eq("id", session.user.id);
+  await loadAll(); render(); toast("✅ Profile saved");
+}
+function enablePush() {
+  if (!("Notification" in window)) return toast("Your browser doesn't support notifications");
+  Notification.requestPermission().then(p => { toast(p === "granted" ? "🔔 Alerts on!" : "Alerts blocked in browser settings"); render(); });
+}
+
+// ================= LIVE UPDATES & PHONE ALERTS =================
+sb.channel("vibez-live").on("postgres_changes", { event: "*", schema: "public" }, (payload) => {
+  if (payload.table === "notifications" && payload.eventType === "INSERT" && payload.new.user_id === session?.user?.id
+      && "Notification" in window && Notification.permission === "granted" && document.hidden) {
+    try { new Notification("Vibez", { body: payload.new.text }); } catch {}
+  }
+  scheduleRefresh();
+}).subscribe();
+</script>
+</body>
+</html>
